@@ -21,8 +21,5 @@ export default function AccountLogoutActions() {
     }
   }
 
-  return <div className="flex flex-wrap gap-2">
-    <button onClick={() => void signOut()} disabled={pending} className="rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-stone-50 disabled:opacity-50">{pending ? 'Memproses…' : 'Keluar（退出登录）'}</button>
-    <button onClick={() => void signOut()} disabled={pending} className="rounded-xl bg-stone-900 px-3 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50">Ganti Akun（切换账号）</button>
-  </div>;
+  return <button type="button" onClick={() => void signOut()} disabled={pending} className="rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-stone-50 disabled:opacity-50">{pending ? 'Memproses…' : 'Keluar（退出登录）'}</button>;
 }

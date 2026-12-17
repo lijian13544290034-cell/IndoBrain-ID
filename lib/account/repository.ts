@@ -173,6 +173,18 @@ export async function findSession(token: string) {
   );
 }
 
+/** Resolve an active user from the same session on every part of the site. */
+export async function findActiveSessionUser(token: string) {
+  const session = await findSession(token);
+  const now = Date.now();
+  if (!session || session.revoked_at || !(Date.parse(session.expires_at) > now)) return null;
+
+  const user = Array.isArray(session.users) ? session.users[0] : session.users;
+  if (!user || user.account_status !== 'ACTIVE' || user.deleted_at) return null;
+  if (user.expires_at && !(Date.parse(user.expires_at) > now)) return null;
+  return user;
+}
+
 export async function revokeSessionsForUser(userId: string) {
   await request(`account_sessions?user_id=eq.${encode(userId)}&revoked_at=is.null`, {
     method: 'PATCH',
@@ -257,6 +269,10 @@ export async function assignRole(userId: string, role: AccountRole) {
 export async function getUserRoles(userId: string) {
   const response = await request(`user_roles?user_id=eq.${encode(userId)}&select=role_code`);
   return ((await response.json()) as Array<{ role_code: AccountRole }>).map((row) => row.role_code);
+}
+
+export async function hasSuperAdminRole(userId: string) {
+  return (await getUserRoles(userId)).includes('SUPER_ADMIN');
 }
 
 /** Role and permission resolution is always server-side. */

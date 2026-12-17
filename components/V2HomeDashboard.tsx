@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CatalogExperience } from '@/lib/experience-catalog';
 import { readLearningProfile, subscribeProfile } from '@/lib/learning-profile';
 import { getLearningAchievementStats } from '@/lib/learning-achievements';
@@ -28,7 +28,7 @@ function Icon({ name }: { name: IconName }) {
   return <svg {...common}><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>;
 }
 
-export default function V2HomeDashboard({ catalog, contentStats, microSceneStats, basicSearchEntries }: { catalog: readonly CatalogExperience[]; contentStats: ContentStats; microSceneStats: MicroSceneStats; basicSearchEntries: BasicSearchEntry[] }) {
+export default function V2HomeDashboard({ catalog, contentStats, microSceneStats, basicSearchEntries, adminLink }: { catalog: readonly CatalogExperience[]; contentStats: ContentStats; microSceneStats: MicroSceneStats; basicSearchEntries: BasicSearchEntry[]; adminLink?: ReactNode }) {
   const [profile, setProfile] = useState<ProfileState | null>(null);
   const [query, setQuery] = useState('');
 
@@ -76,6 +76,8 @@ export default function V2HomeDashboard({ catalog, contentStats, microSceneStats
       <div><p className="font-serif text-[36px] font-bold leading-none tracking-tight text-[var(--ib-primary-strong)] sm:text-5xl">尼会说</p><div className="mt-1 flex items-center gap-2 text-[13px] leading-4 sm:text-sm"><span className="font-semibold tracking-wide text-[var(--ib-primary)]">IndoBrain</span><span aria-hidden="true" className="h-3 w-px bg-[var(--ib-border-soft)]" /><span className="text-[var(--ib-text-secondary)]">会说，机会更多。</span></div></div>
       <div className="flex items-center gap-1"><IndonesiaPowerBadge totalIndonesiaPower={indonesiaPower} size="compact" href="/about#learning-achievement" /><Link href="/about" aria-label="打开菜单" className="flex size-11 items-center justify-center rounded-2xl text-[var(--ib-primary-strong)] transition hover:bg-[var(--ib-primary-soft)] active:bg-[var(--ib-primary-soft)]"><Icon name="menu" /></Link></div>
     </header>
+
+    {adminLink}
 
     <section data-home-part="search" className="relative mt-3">
       <label className="flex h-[52px] items-center gap-3 rounded-[18px] border border-[var(--ib-border-soft)] bg-[var(--ib-bg-card)] px-4 text-[var(--ib-text-secondary)] shadow-[var(--ib-shadow-card)] sm:px-5"><Icon name="search" /><span className="sr-only">统一搜索</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索场景、句子、词汇" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--ib-text-muted)] sm:text-base" /></label>

@@ -1,7 +1,6 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { setLearningProfileScope } from '@/lib/learning-profile';
 import { resolvePostLoginDestination } from '@/lib/account/post-login-destination';
 
@@ -22,7 +21,6 @@ function PasswordVisibilityIcon({ visible }: { visible: boolean }) {
 }
 
 export default function PhoneLoginForm({ nextPath }: { nextPath?: string | null }) {
-  const router = useRouter();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -44,12 +42,12 @@ export default function PhoneLoginForm({ nextPath }: { nextPath?: string | null 
       return setMessage('Learning direction is not configured. Please contact an administrator.');
     }
     if (data.user?.publicId && data.user.learningDirection) setLearningProfileScope(`${data.user.publicId}:${data.user.learningDirection}`);
-    router.push(resolvePostLoginDestination({
+    // The next document request uses the session cookie set by the login response.
+    window.location.replace(resolvePostLoginDestination({
       isSuperAdmin: Boolean(data.user?.isSuperAdmin),
       learningDirection: data.user?.learningDirection,
       mustChangePassword: Boolean(data.user?.mustChangePassword),
     }, nextPath));
-    router.refresh();
   }
 
   return (

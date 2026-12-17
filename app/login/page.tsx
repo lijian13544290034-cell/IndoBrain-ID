@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import PhoneLoginForm from '@/components/PhoneLoginForm';
 import PreviewQaModeButton from '@/components/PreviewQaModeButton';
+import { getCurrentAccountUser } from '@/lib/account/auth';
+import { resolvePostLoginDestination } from '@/lib/account/post-login-destination';
 import { isPreviewQaEnabled } from '@/lib/account/preview-qa';
+import { hasSuperAdminRole } from '@/lib/account/repository';
 
 export const metadata = { title: 'Masuk | IndoBrain' };
 
@@ -9,6 +13,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const previewQaEnabled = isPreviewQaEnabled();
   const nextValue = (await searchParams).next;
   const nextPath = Array.isArray(nextValue) ? nextValue[0] : nextValue;
+  const user = await getCurrentAccountUser();
+  if (user) {
+    redirect(resolvePostLoginDestination({
+      isSuperAdmin: await hasSuperAdminRole(user.id),
+      learningDirection: user.learning_direction,
+      mustChangePassword: Boolean(user.must_change_password),
+    }, nextPath));
+  }
   return <main className="mx-auto flex min-h-screen w-full max-w-md items-center px-5 py-12">
     <section className="w-full rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
       <Link href="/" className="text-sm text-gray-400 hover:text-gray-700">← IndoBrain</Link>

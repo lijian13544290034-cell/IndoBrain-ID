@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { accountSessionCookieName } from '@/lib/account/config';
-import { bindDevice, clearLoginFailures, createServerSession, findUserByPhone, getLoginLock, getUserRoles, hasActiveSessionOnOtherDevice, normalizePhone, recordLoginHistory, registerLoginFailure, releaseDeviceBinding, updateUser } from '@/lib/account/repository';
+import { bindDevice, clearLoginFailures, createServerSession, findUserByPhone, getLoginLock, hasActiveSessionOnOtherDevice, hasSuperAdminRole, normalizePhone, recordLoginHistory, registerLoginFailure, releaseDeviceBinding, updateUser } from '@/lib/account/repository';
 import { verifyPassword } from '@/lib/account/password';
 import { requestMetadata } from '@/lib/account/request-metadata';
 
@@ -68,8 +68,7 @@ export async function POST(request: Request) {
     }
 
     stage = 'roles:load';
-    const roles = await getUserRoles(user.id);
-    const isSuperAdmin = roles.includes('SUPER_ADMIN');
+    const isSuperAdmin = await hasSuperAdminRole(user.id);
     const deviceId = body.deviceId?.trim() || null;
     stage = 'device-session:check';
     if (!isSuperAdmin && await hasActiveSessionOnOtherDevice(user.id, deviceId)) {
